@@ -1,0 +1,9 @@
+venv/
+instance/
+__pycache__/
+*.pyc
+*.db
+.env
+reset_password.py
+app_backup/
+app_py_backup/
