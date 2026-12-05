@@ -1,9 +1,10 @@
+from .ai_service import answer_question
 from datetime import datetime, date, timedelta
 from flask import (Blueprint, render_template, request,
                    redirect, url_for, flash)
 from sqlalchemy import func
 from .extensions import db
-from .models import Product, Sale, SaleItem
+from .models import Product, Sale, SaleItem, Purchase
 
 main = Blueprint("main", __name__)
 from flask_login import login_required
@@ -147,3 +148,46 @@ def dashboard():
         labels=labels,
         values=values,
     )
+
+@main.route("/purchases", methods=["GET", "POST"])
+@owner_required
+def purchases():
+    if request.method == "POST":
+        product = db.get_or_404(Product, int(request.form["product_id"]))
+        qty = int(request.form["quantity"])
+        cost = float(request.form["unit_cost"])
+
+        if qty <= 0 or cost < 0:
+            flash("Quantity must be above 0 and cost cannot be negative.")
+            return redirect(url_for("main.purchases"))
+
+        db.session.add(Purchase(
+            product=product,
+            quantity=qty,
+            unit_cost=cost,
+            supplier=request.form["supplier"].strip(),
+        ))
+        product.stock += qty
+        db.session.commit()
+        flash(f"Added {qty} units to {product.name}.")
+        return redirect(url_for("main.purchases"))
+
+    products = Product.query.order_by(Product.name).all()
+    history = Purchase.query.order_by(Purchase.date.desc()).all()
+    return render_template("purchases.html", products=products, history=history)
+
+@main.route("/ask", methods=["GET", "POST"])
+@owner_required
+def ask():
+    result = None
+    question = ""
+    if request.method == "POST":
+        question = request.form["question"].strip()
+        if question:
+            try:
+                result = answer_question(question)
+            except Exception as e:
+                print("AI error:", e)
+                flash("The AI service couldn't answer right now. "
+                      "Check your key and model name in .env and try again.")
+    return render_template("ask.html", result=result, question=question)

@@ -7,3 +7,5 @@ __pycache__/
 reset_password.py
 app_backup/
 app_py_backup/
+test_ai.py
+list_models.py

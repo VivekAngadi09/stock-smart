@@ -13,6 +13,8 @@
     {% if current_user.role == "owner" %}
         <a href="/dashboard" class="btn btn-outline-primary mb-3">Dashboard</a>
         <a href="/users" class="btn btn-outline-dark mb-3">Users</a>
+    <a href="/purchases" class="btn btn-outline-success mb-3">Stock In</a>
+    <a href="/ask" class="btn btn-outline-info mb-3">Ask AI</a>
     {% endif %}
     <form action="/logout" method="POST" style="display:inline">
         <button class="btn btn-outline-secondary mb-3">Logout ({{ current_user.username }})</button>
@@ -24,6 +26,7 @@
         <div class="col"><input class="form-control" name="category" placeholder="Category"></div>
         <div class="col"><input class="form-control" name="price" type="number" step="0.01" placeholder="Price" required></div>
         <div class="col"><input class="form-control" name="stock" type="number" placeholder="Stock" required></div>
+
         <div class="col-auto"><button class="btn btn-primary">Add</button></div>
     </form>
     {% endif %}
