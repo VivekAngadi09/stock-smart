@@ -8,12 +8,21 @@
 <body class="container mt-4">
     <h1>Edit Product</h1>
 
+    {% with messages = get_flashed_messages() %}
+        {% for m in messages %}
+            <div class="alert alert-warning">{{ m }}</div>
+        {% endfor %}
+    {% endwith %}
+
     <form method="POST" class="col-md-5">
         <label class="mt-2">Name</label>
         <input class="form-control" name="name" value="{{ product.name }}" required>
 
         <label class="mt-2">Category</label>
-        <input class="form-control" name="category" value="{{ product.category }}">
+        <input class="form-control" name="category" value="{{ product.category or '' }}">
+
+        <label class="mt-2">Barcode / code</label>
+        <input class="form-control" name="barcode" value="{{ product.barcode or '' }}">
 
         <label class="mt-2">Price</label>
         <input class="form-control" name="price" type="number" step="0.01" value="{{ product.price }}" required>

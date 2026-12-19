@@ -16,11 +16,17 @@
     {% endwith %}
 
     <form method="POST" class="mt-3">
+        <input id="search" class="form-control form-control-lg mb-3" autofocus
+               placeholder="Search by name, or scan / type a barcode and press Enter">
+
         <table class="table table-striped">
-            <tr><th>Product</th><th>Price</th><th>In stock</th><th>Quantity</th></tr>
+            <tr><th>Product</th><th>Barcode</th><th>Price</th><th>In stock</th><th>Quantity</th></tr>
             {% for p in products %}
-            <tr>
+            <tr class="product-row"
+                data-name="{{ p.name|lower }}"
+                data-barcode="{{ (p.barcode or '')|lower }}">
                 <td>{{ p.name }}</td>
+                <td>{{ p.barcode or "" }}</td>
                 <td>₹{{ p.price }}</td>
                 <td>{{ p.stock }}</td>
                 <td>
@@ -32,5 +38,47 @@
         </table>
         <button class="btn btn-success">Generate Bill</button>
     </form>
+
+    <script>
+        const search = document.getElementById("search");
+        const rows = Array.from(document.querySelectorAll("tr.product-row"));
+
+        function filterRows() {
+            const q = search.value.trim().toLowerCase();
+            rows.forEach(r => {
+                const text = r.dataset.name + " " + r.dataset.barcode;
+                r.style.display = text.includes(q) ? "" : "none";
+            });
+        }
+
+        function addOne(row) {
+            const input = row.querySelector("input[type=number]");
+            const max = parseInt(input.max);
+            const current = parseInt(input.value) || 0;
+            if (current < max) input.value = current + 1;
+        }
+
+        search.addEventListener("input", filterRows);
+
+        search.addEventListener("keydown", e => {
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            const q = search.value.trim().toLowerCase();
+            if (!q) return;
+
+            // 1. exact barcode match, 2. only one product left on screen
+            let match = rows.find(r => r.dataset.barcode === q);
+            if (!match) {
+                const visible = rows.filter(r => r.style.display !== "none");
+                if (visible.length === 1) match = visible[0];
+            }
+            if (match) {
+                addOne(match);
+                search.value = "";
+                filterRows();
+            }
+            search.focus();
+        });
+    </script>
 </body>
 </html>

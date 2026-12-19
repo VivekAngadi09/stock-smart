@@ -26,9 +26,15 @@ def home():
 @main.route("/add", methods=["POST"])
 @owner_required
 def add_product():
+    barcode = request.form.get("barcode", "").strip() or None
+    if barcode and Product.query.filter_by(barcode=barcode).first():
+        flash(f"Barcode {barcode} is already used by another product.")
+        return redirect(url_for("main.home"))
+
     product = Product(
         name=request.form["name"],
         category=request.form["category"],
+        barcode=barcode,
         price=float(request.form["price"]),
         stock=int(request.form["stock"]),
     )
@@ -41,14 +47,20 @@ def add_product():
 def edit_product(id):
     product = db.get_or_404(Product, id)
     if request.method == "POST":
+        barcode = request.form.get("barcode", "").strip() or None
+        if barcode and Product.query.filter(
+                Product.barcode == barcode, Product.id != id).first():
+            flash(f"Barcode {barcode} is already used by another product.")
+            return redirect(url_for("main.edit_product", id=id))
+
         product.name = request.form["name"]
         product.category = request.form["category"]
+        product.barcode = barcode
         product.price = float(request.form["price"])
         product.stock = int(request.form["stock"])
         db.session.commit()
         return redirect(url_for("main.home"))
     return render_template("edit.html", product=product)
-
 
 @main.route("/delete/<int:id>", methods=["POST"])
 @owner_required
