@@ -9,3 +9,4 @@ app_backup/
 app_py_backup/
 test_ai.py
 list_models.py
+secret_key
